@@ -1,4 +1,8 @@
 // =================== STATE ===================
+const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+let selectedMonth = 4; // Default to May (index 4) as per user request
+let selectedYear = 2025;
+
 const INGRESO = 6000000;
 const PRESUPUESTO = {
   'Dividendo': 2000000,
@@ -169,6 +173,9 @@ function updateHeader() {
   }
 }
 function renderDashboard() {
+  const titleEl = document.querySelector('.section-title');
+  if (titleEl) titleEl.textContent = `${MONTH_NAMES[selectedMonth]} ${selectedYear} — Resumen General`;
+  
   updateHeader();
   renderDashCats();
   renderUltimosGastos();
@@ -431,14 +438,14 @@ window.agregarItemSuper = function() {
 
 // =================== LIMPIEZA ===================
 const LIMPIEZA_SEMANAL = [
-  {z:'Baños (todos)', d:'Limpiar inodoros, lavamanos, duchas y espejos', f:'Semanal'},
-  {z:'Cocina completa', d:'Mesones, estufa, horno, refrigerador exterior, pisos', f:'Semanal'},
-  {z:'Living y comedor', d:'Aspirar, limpiar muebles, limpiar vidrios', f:'Semanal'},
-  {z:'Dormitorio principal', d:'Cambiar sábanas, aspirar, ordenar', f:'Semanal'},
-  {z:'Dormitorios hijos', d:'Ordenar, aspirar, limpiar superficies', f:'Semanal'},
-  {z:'Pasillos y escaleras', d:'Barrer y fregar pisos', f:'Semanal'},
-  {z:'Terrazas / patio', d:'Barrer, ordenar muebles de jardín', f:'Semanal'},
-  {z:'Basura general', d:'Vaciar papeleros de cada habitación', f:'Semanal'},
+  {z:'Baños (todos)', d:'Limpiar inodoros, lavamanos, duchas y espejos', f:'Lunes'},
+  {z:'Cocina completa', d:'Mesones, estufa, horno, refrigerador exterior, pisos', f:'Martes'},
+  {z:'Living y comedor', d:'Aspirar, limpiar muebles, limpiar vidrios', f:'Miércoles'},
+  {z:'Dormitorio principal', d:'Cambiar sábanas, aspirar, ordenar', f:'Jueves'},
+  {z:'Dormitorios hijos', d:'Ordenar, aspirar, limpiar superficies', f:'Viernes'},
+  {z:'Pasillos y escaleras', d:'Barrer y fregar pisos', f:'Sábado'},
+  {z:'Terrazas / patio', d:'Barrer, ordenar muebles de jardín', f:'Sábado'},
+  {z:'Basura general', d:'Vaciar papeleros de cada habitación', f:'Mar, Jue, Sáb'},
 ];
 const LIMPIEZA_MENSUAL = [
   {z:'Refrigerador interior', d:'Sacar todo, limpiar repisas y cajones', f:'1 vez/mes'},
@@ -453,12 +460,11 @@ const LIMPIEZA_MENSUAL = [
   {z:'Canaletas / desagües', d:'Despejar si están tapados', f:'Trimestral'},
 ];
 const RECICLAJE = [
+  {z:'Basura general', d:'Bolsa negra, sacar a la calle', f:'Martes, Jueves, Sábado'},
   {z:'Cartón y papel', d:'Aplastar cajas, atar con cordel', f:'Lunes y jueves'},
   {z:'Plástico', d:'Enjuagar botellas, no mezclar con orgánico', f:'Martes y viernes'},
   {z:'Vidrio', d:'Depositar en contenedor verde', f:'Miércoles'},
-  {z:'Orgánico / restos de comida', d:'Bolsa separada, idealmente compostaje', f:'Diario'},
-  {z:'Basura general', d:'Bolsa negra, sacar en días de recolección', f:'Según comuna'},
-  {z:'Residuos peligrosos', d:'Baterías, ampolletas: llevar a puntos limpios', f:'Cuando se acumule'},
+  {z:'Orgánico', d:'Bolsa separada, idealmente compostaje', f:'Diario'},
 ];
 window.showLimpieza = function(tipo, el) {
   if(el) {
@@ -478,13 +484,14 @@ window.showLimpieza = function(tipo, el) {
     ${data.map((z,i) => {
       const key = tipo + '_' + i;
       const checked = limpiezaChecks[key];
+      const time = limpiezaChecks[key + '_time'];
       return `<div class="limpieza-zona">
         <div class="zona-check ${checked ? 'checked' : ''}" onclick="toggleLimpieza('${key}', this)">
           ${checked ? '<span style="font-size:11px;color:#0f0f0f;font-weight:700">✓</span>' : ''}
         </div>
         <div class="zona-info">
           <div class="zona-nombre" style="${checked ? 'text-decoration:line-through;color:var(--muted)' : ''}">${z.z}</div>
-          <div class="zona-detalle">${z.d}</div>
+          <div class="zona-detalle">${z.d} ${time ? ' <br><span style="color:var(--accent2); font-size:10px">Realizado el: ' + time + '</span>' : ''}</div>
         </div>
         <div class="zona-freq">${z.f}</div>
       </div>`;
@@ -495,24 +502,27 @@ window.showLimpieza = function(tipo, el) {
   </div>`;
 }
 window.toggleLimpieza = function(key, el) {
+  const now = new Date().toLocaleString('es-CL');
   limpiezaChecks[key] = !limpiezaChecks[key];
   const checked = limpiezaChecks[key];
+  
   if(checked) {
     el.classList.add('checked');
     el.innerHTML = '<span style="font-size:11px;color:#0f0f0f;font-weight:700">✓</span>';
     el.nextElementSibling.querySelector('.zona-nombre').style.cssText = 'text-decoration:line-through;color:var(--muted)';
+    // Add timestamp
+    limpiezaChecks[key + '_time'] = now;
   } else {
     el.classList.remove('checked');
     el.innerHTML = '';
     el.nextElementSibling.querySelector('.zona-nombre').style.cssText = '';
+    delete limpiezaChecks[key + '_time'];
   }
   save();
-  // update counter
+  
+  // Refresh the list to show timestamps
   const tipo = key.split('_')[0];
-  const data = tipo === 'semanal' ? LIMPIEZA_SEMANAL : tipo === 'mensual' ? LIMPIEZA_MENSUAL : RECICLAJE;
-  const count = data.filter((_,i) => limpiezaChecks[tipo+'_'+i]).length;
-  const countEl = document.querySelector('#limpieza-content strong');
-  if(countEl) countEl.textContent = count;
+  showLimpieza(tipo, null);
 }
 window.limpiarLimpieza = function(tipo) {
   const data = tipo === 'semanal' ? LIMPIEZA_SEMANAL : tipo === 'mensual' ? LIMPIEZA_MENSUAL : RECICLAJE;
@@ -522,25 +532,48 @@ window.limpiarLimpieza = function(tipo) {
 }
 
 // =================== AUTOS ===================
-const AUTOS = [
-  {nombre:'Auto 1 — Papá', km:'—', vtec:'Ago 2025', seguro:'Dic 2025', revision:'Nov 2025'},
-  {nombre:'Auto 2 — Mamá', km:'—', vtec:'Sep 2025', seguro:'Ene 2026', revision:'Dic 2025'},
-  {nombre:'Auto 3', km:'—', vtec:'Oct 2025', seguro:'Feb 2026', revision:'Ene 2026'},
-  {nombre:'Auto 4', km:'—', vtec:'Jul 2025', seguro:'Nov 2025', revision:'Oct 2025'},
-];
+let AUTOS = JSON.parse(localStorage.getItem('casaos_autos_data_v2') || JSON.stringify([
+  {nombre:'Riddara', tipo:'Empresa', gastaBencina:true, vtec:'2025-08', revision:'2025-11', seguro:'2025-12'},
+  {nombre:'Exeed', tipo:'Personal', gastaBencina:true, vtec:'2025-09', revision:'2025-12', seguro:'2026-01'},
+  {nombre:'Gol', tipo:'Personal', gastaBencina:true, vtec:'2025-10', revision:'2026-01', seguro:'2026-02'},
+  {nombre:'Kwid', tipo:'Eléctrico', gastaBencina:false, vtec:'2025-07', revision:'2025-10', seguro:'2025-11'},
+]));
 window.AUTOS = AUTOS;
+
+function saveAutos() {
+  localStorage.setItem('casaos_autos_data_v2', JSON.stringify(AUTOS));
+}
+
+function getNextDate(lastDateStr) {
+  if (!lastDateStr) return '—';
+  const d = new Date(lastDateStr + '-01');
+  d.setFullYear(d.getFullYear() + 1);
+  return d.toISOString().slice(0, 7);
+}
 
 function renderAutos() {
   const grid = document.getElementById('autos-grid');
   grid.innerHTML = AUTOS.map((a,i) => `
     <div class="auto-card">
-      <div class="auto-nombre">🚗 ${a.nombre}</div>
+      <div class="auto-nombre">🚗 ${a.nombre} <span style="font-size:10px; opacity:0.6">(${a.tipo})</span></div>
       <div class="auto-meta">
-        <div class="auto-stat">VTEC: ${a.vtec}</div>
-        <div class="auto-stat">Seguro: ${a.seguro}</div>
-        <div class="auto-stat">Rev. técnica: ${a.revision}</div>
+        <div class="auto-stat">
+          <label style="margin:0; font-size:9px">Rev. Técnica (Última):</label>
+          <input type="month" value="${a.revision}" onchange="AUTOS[${i}].revision=this.value;saveAutos();renderAutos()" style="padding:2px; font-size:11px">
+          <div style="font-size:9px; color:var(--accent2); margin-top:2px">Próxima: ${getNextDate(a.revision)}</div>
+        </div>
+        <div class="auto-stat">
+          <label style="margin:0; font-size:9px">Seguro:</label>
+          <input type="month" value="${a.seguro}" onchange="AUTOS[${i}].seguro=this.value;saveAutos();renderAutos()" style="padding:2px; font-size:11px">
+        </div>
+        <div class="auto-stat">
+          <label style="margin:0; font-size:9px">Permiso Circ.:</label>
+          <input type="month" value="${a.vtec}" onchange="AUTOS[${i}].vtec=this.value;saveAutos();renderAutos()" style="padding:2px; font-size:11px">
+        </div>
       </div>
-      <input type="text" placeholder="Editar nombre/notas" style="margin-top:6px; font-size:12px" oninput="AUTOS[${i}].nombre = this.value">
+      <div style="margin-top:8px; font-size:11px; color:var(--muted)">
+        ${a.gastaBencina ? '⛽ Combustible: Bencina' : '⚡ Propulsión: Eléctrica'}
+      </div>
     </div>
   `).join('');
   renderBencinas();

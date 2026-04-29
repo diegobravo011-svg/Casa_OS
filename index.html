@@ -30,7 +30,20 @@
 
   <!-- ===================== DASHBOARD ===================== -->
   <div id="panel-dashboard" class="panel active content">
-    <div class="section-title">Mayo 2025 — Resumen General</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+      <div class="section-title" style="margin-bottom:0">Mayo 2025 — Resumen General</div>
+      <div style="display:flex; gap:8px">
+        <select id="month-select" style="width:auto" onchange="selectedMonth=parseInt(this.value);renderDashboard()">
+          <option value="3">Abril</option>
+          <option value="4" selected>Mayo</option>
+          <option value="5">Junio</option>
+        </select>
+        <select id="year-select" style="width:auto" onchange="selectedYear=parseInt(this.value);renderDashboard()">
+          <option value="2025" selected>2025</option>
+          <option value="2026">2026</option>
+        </select>
+      </div>
+    </div>
     <div class="grid3">
       <div class="stat-card">
         <div class="stat-value" id="stat-total" style="color:var(--accent3)">$0</div>
@@ -207,10 +220,10 @@
         <div style="flex:1; min-width:120px">
           <label>Auto</label>
           <select id="b-auto">
-            <option>Auto 1 (Papá)</option>
-            <option>Auto 2 (Mamá)</option>
-            <option>Auto 3</option>
-            <option>Auto 4</option>
+            <option>Riddara</option>
+            <option>Exeed</option>
+            <option>Gol</option>
+            <option>Kwid</option>
           </select>
         </div>
         <div style="flex:1; min-width:100px">
