@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa OS — Sistema del Hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222222;
+    --border: #2e2e2e;
+    --accent: #d4a853;
+    --accent2: #7ec8a4;
+    --accent3: #e07070;
+    --accent4: #7aafd4;
+    --text: #f0ece4;
+    --muted: #888;
+    --radius: 12px;
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+background: var(–surface);
+border-bottom: 1px solid var(–border);
+padding: 14px 24px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+position: sticky;
+top: 0;
+z-index: 100;
+}
+.logo {
+font-family: ‘Playfair Display’, serif;
+font-size: 22px;
+color: var(–accent);
+letter-spacing: 1px;
+}
+.logo span { color: var(–text); }
+.header-meta { color: var(–muted); font-size: 12px; }
+.header-budget {
+display: flex; gap: 20px; align-items: center;
+}
+.budget-pill {
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 20px;
+padding: 5px 14px;
+font-size: 12px;
+}
+.budget-pill.danger { border-color: var(–accent3); color: var(–accent3); }
+.budget-pill.ok { border-color: var(–accent2); color: var(–accent2); }
+
+/* NAV TABS */
+.nav {
+background: var(–surface);
+border-bottom: 1px solid var(–border);
+padding: 0 24px;
+display: flex;
+gap: 4px;
+overflow-x: auto;
+scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav-tab {
+padding: 12px 18px;
+cursor: pointer;
+border-bottom: 2px solid transparent;
+color: var(–muted);
+font-size: 13px;
+font-weight: 500;
+white-space: nowrap;
+transition: all 0.2s;
+display: flex;
+align-items: center;
+gap: 7px;
+}
+.nav-tab:hover { color: var(–text); }
+.nav-tab.active {
+color: var(–accent);
+border-bottom-color: var(–accent);
+}
+.tab-icon { font-size: 15px; }
+
+/* CONTENT */
+.content {
+padding: 24px;
+max-width: 1100px;
+margin: 0 auto;
+}
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* CARDS */
+.card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: var(–radius);
+padding: 20px;
+margin-bottom: 16px;
+}
+.card-title {
+font-family: ‘Playfair Display’, serif;
+font-size: 16px;
+color: var(–accent);
+margin-bottom: 14px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) {
+.grid2, .grid3 { grid-template-columns: 1fr; }
+.content { padding: 14px; }
+}
+
+/* FORMS */
+input, select, textarea {
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 8px;
+color: var(–text);
+padding: 9px 12px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+width: 100%;
+outline: none;
+transition: border-color 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+border-color: var(–accent);
+}
+label {
+display: block;
+font-size: 11px;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 0.8px;
+margin-bottom: 5px;
+margin-top: 12px;
+}
+label:first-child { margin-top: 0; }
+
+.btn {
+background: var(–accent);
+color: #0f0f0f;
+border: none;
+border-radius: 8px;
+padding: 10px 20px;
+font-family: ‘DM Sans’, sans-serif;
+font-weight: 600;
+font-size: 13px;
+cursor: pointer;
+transition: opacity 0.2s;
+width: 100%;
+margin-top: 14px;
+}
+.btn:hover { opacity: 0.85; }
+.btn.secondary {
+background: var(–surface2);
+color: var(–text);
+border: 1px solid var(–border);
+}
+.btn.danger { background: var(–accent3); }
+.btn.sm { padding: 6px 12px; width: auto; margin-top: 0; font-size: 12px; }
+
+/* PROGRESS BAR */
+.progress-wrap { margin-bottom: 12px; }
+.progress-header {
+display: flex; justify-content: space-between; margin-bottom: 5px;
+font-size: 13px;
+}
+.progress-bar {
+height: 6px;
+background: var(–surface2);
+border-radius: 3px;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+border-radius: 3px;
+transition: width 0.5s ease;
+}
+.fill-ok { background: var(–accent2); }
+.fill-warn { background: var(–accent); }
+.fill-over { background: var(–accent3); }
+
+/* PILLS */
+.pill {
+display: inline-block;
+padding: 3px 10px;
+border-radius: 12px;
+font-size: 11px;
+font-weight: 600;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+.pill-green { background: #1a3a2a; color: var(–accent2); }
+.pill-yellow { background: #3a2e14; color: var(–accent); }
+.pill-red { background: #3a1414; color: var(–accent3); }
+
+/* GASTO LIST */
+.gasto-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 10px 0;
+border-bottom: 1px solid var(–border);
+font-size: 13px;
+}
+.gasto-item:last-child { border-bottom: none; }
+.gasto-cat {
+font-size: 11px;
+color: var(–muted);
+margin-top: 2px;
+}
+.gasto-monto { font-weight: 600; color: var(–accent3); white-space: nowrap; }
+.gasto-del {
+background: none;
+border: none;
+color: var(–muted);
+cursor: pointer;
+font-size: 16px;
+padding: 0 6px;
+transition: color 0.2s;
+}
+.gasto-del:hover { color: var(–accent3); }
+
+/* SEMAFORO */
+.semaforo {
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 20px;
+}
+.semaforo-circle {
+width: 90px; height: 90px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 36px;
+margin-bottom: 12px;
+border: 3px solid transparent;
+}
+.sem-verde { background: #1a3a2a; border-color: var(–accent2); }
+.sem-amarillo { background: #3a2e14; border-color: var(–accent); }
+.sem-rojo { background: #3a1414; border-color: var(–accent3); }
+.semaforo-label { font-size: 18px; font-weight: 600; }
+.semaforo-sub { font-size: 12px; color: var(–muted); text-align: center; margin-top: 6px; }
+
+/* MENU */
+.dia-card {
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 8px;
+padding: 12px 14px;
+margin-bottom: 8px;
+}
+.dia-nombre {
+font-weight: 600;
+font-size: 12px;
+color: var(–accent);
+text-transform: uppercase;
+letter-spacing: 0.8px;
+margin-bottom: 8px;
+}
+.dia-comida { display: flex; gap: 8px; margin-bottom: 4px; }
+.dia-label {
+font-size: 11px;
+color: var(–muted);
+width: 60px;
+flex-shrink: 0;
+padding-top: 1px;
+}
+.dia-plato { font-size: 13px; }
+.dia-alt { font-size: 11px; color: var(–muted); font-style: italic; }
+
+/* LIMPIEZA */
+.limpieza-zona {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 10px 0;
+border-bottom: 1px solid var(–border);
+}
+.limpieza-zona:last-child { border-bottom: none; }
+.zona-check {
+width: 20px; height: 20px;
+border: 2px solid var(–border);
+border-radius: 4px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.2s;
+flex-shrink: 0;
+}
+.zona-check.checked {
+background: var(–accent2);
+border-color: var(–accent2);
+}
+.zona-info { flex: 1; margin-left: 12px; }
+.zona-nombre { font-size: 13px; font-weight: 500; }
+.zona-detalle { font-size: 11px; color: var(–muted); }
+.zona-freq {
+font-size: 11px;
+color: var(–muted);
+text-align: right;
+}
+
+/* AUTOS */
+.auto-card {
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 8px;
+padding: 14px;
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.auto-nombre {
+font-family: ‘Playfair Display’, serif;
+font-size: 15px;
+color: var(–accent);
+}
+.auto-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.auto-stat {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 6px;
+padding: 4px 10px;
+font-size: 11px;
+}
+
+/* STATS CARDS */
+.stat-card {
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 8px;
+padding: 16px;
+text-align: center;
+}
+.stat-value {
+font-family: ‘Playfair Display’, serif;
+font-size: 24px;
+font-weight: 700;
+}
+.stat-label { font-size: 11px; color: var(–muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+/* SUPERMERCADO */
+.super-item {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 8px 0;
+border-bottom: 1px solid var(–border);
+font-size: 13px;
+}
+.super-item:last-child { border-bottom: none; }
+.super-check {
+width: 18px; height: 18px;
+border: 2px solid var(–border);
+border-radius: 4px;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: all 0.2s;
+flex-shrink: 0;
+}
+.super-check.checked {
+background: var(–accent2);
+border-color: var(–accent2);
+}
+.super-nombre.done { text-decoration: line-through; color: var(–muted); }
+.super-cat-badge {
+margin-left: auto;
+font-size: 10px;
+color: var(–muted);
+background: var(–surface);
+padding: 2px 7px;
+border-radius: 10px;
+}
+
+/* FARMACIA */
+.med-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 10px 0;
+border-bottom: 1px solid var(–border);
+font-size: 13px;
+}
+.med-item:last-child { border-bottom: none; }
+.med-nombre { flex: 1; }
+.med-stock {
+display: flex;
+align-items: center;
+gap: 6px;
+}
+.stock-dot {
+width: 8px; height: 8px;
+border-radius: 50%;
+}
+.dot-ok { background: var(–accent2); }
+.dot-low { background: var(–accent); }
+.dot-out { background: var(–accent3); }
+
+/* RESUMEN CHART */
+.chart-bar-wrap { margin-bottom: 10px; }
+.chart-bar-label {
+display: flex;
+justify-content: space-between;
+font-size: 12px;
+margin-bottom: 4px;
+}
+.chart-bar-bg {
+height: 8px;
+background: var(–surface2);
+border-radius: 4px;
+overflow: hidden;
+}
+.chart-bar-fill {
+height: 100%;
+border-radius: 4px;
+transition: width 0.7s ease;
+}
+
+/* TABS WITHIN */
+.inner-tabs {
+display: flex;
+gap: 8px;
+margin-bottom: 16px;
+flex-wrap: wrap;
+}
+.inner-tab {
+padding: 7px 14px;
+border-radius: 20px;
+cursor: pointer;
+font-size: 12px;
+border: 1px solid var(–border);
+color: var(–muted);
+transition: all 0.2s;
+}
+.inner-tab.active {
+background: var(–accent);
+color: #0f0f0f;
+border-color: var(–accent);
+font-weight: 600;
+}
+
+/* SECTION */
+.section-title {
+font-family: ‘Playfair Display’, serif;
+font-size: 20px;
+margin-bottom: 20px;
+color: var(–text);
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.section-title::after {
+content: ‘’;
+flex: 1;
+height: 1px;
+background: var(–border);
+}
+
+/* ALERTS */
+.alert {
+border-radius: 8px;
+padding: 12px 14px;
+font-size: 13px;
+margin-bottom: 10px;
+display: flex;
+align-items: flex-start;
+gap: 10px;
+}
+.alert-icon { font-size: 16px; flex-shrink: 0; }
+.alert-warn { background: #3a2e14; border: 1px solid #6a4a20; }
+.alert-ok { background: #1a3a2a; border: 1px solid #2a5a3a; }
+.alert-danger { background: #3a1414; border: 1px solid #5a2424; }
+
+/* EMPTY */
+.empty-state {
+text-align: center;
+padding: 40px 20px;
+color: var(–muted);
+}
+.empty-icon { font-size: 40px; margin-bottom: 10px; }
+
+/* TICKER */
+.deficit-ticker {
+font-family: ‘Playfair Display’, serif;
+font-size: 36px;
+text-align: center;
+padding: 16px;
+}
+.deficit-ticker.positive { color: var(–accent2); }
+.deficit-ticker.negative { color: var(–accent3); }
+
+/* QR NOTE */
+.qr-note {
+background: var(–surface2);
+border: 1px dashed var(–border);
+border-radius: 8px;
+padding: 14px;
+text-align: center;
+font-size: 12px;
+color: var(–muted);
+margin-bottom: 8px;
+}
+
+scrollbar-width: thin;
+scrollbar-color: var(–border) transparent;
+
+/* highlight today */
+.dia-hoy .dia-nombre {
+color: var(–accent2) !important;
+}
+.dia-hoy {
+border-color: var(–accent2) !important;
+}
+</style>
+
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Casa<span>OS</span></div>
+  <div class="header-budget">
+    <div class="budget-pill" id="pill-ingreso">Ingreso: $6.000.000</div>
+    <div class="budget-pill danger" id="pill-gasto">Gasto: <span id="hdr-gasto">$0</span></div>
+    <div class="budget-pill" id="pill-diff"></div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-tab active" onclick="showPanel('dashboard')" data-tab="dashboard"><span class="tab-icon">🏠</span> Dashboard</div>
+  <div class="nav-tab" onclick="showPanel('gastos')" data-tab="gastos"><span class="tab-icon">💸</span> Gastos</div>
+  <div class="nav-tab" onclick="showPanel('menu')" data-tab="menu"><span class="tab-icon">🍽️</span> Menú</div>
+  <div class="nav-tab" onclick="showPanel('supermercado')" data-tab="supermercado"><span class="tab-icon">🛒</span> Super</div>
+  <div class="nav-tab" onclick="showPanel('limpieza')" data-tab="limpieza"><span class="tab-icon">🧹</span> Limpieza</div>
+  <div class="nav-tab" onclick="showPanel('autos')" data-tab="autos"><span class="tab-icon">🚗</span> Autos</div>
+  <div class="nav-tab" onclick="showPanel('farmacia')" data-tab="farmacia"><span class="tab-icon">💊</span> Farmacia</div>
+</div>
+
+<!-- ===================== DASHBOARD ===================== -->
+
+<div id="panel-dashboard" class="panel active content">
+  <div class="section-title">Mayo 2025 — Resumen General</div>
+
+  <div class="grid3">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-total" style="color:var(--accent3)">$0</div>
+      <div class="stat-label">Gastado este mes</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent2)">$6.000.000</div>
+      <div class="stat-label">Ingreso mensual</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="stat-disponible" style="color:var(--accent)">$6.000.000</div>
+      <div class="stat-label">Disponible</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-title">⚡ Semáforo del Mes</div>
+    <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap">
+      <div class="semaforo" id="semaforo-main">
+        <div class="semaforo-circle sem-verde" id="sem-circle">✓</div>
+        <div class="semaforo-label" id="sem-label">Bien</div>
+        <div class="semaforo-sub" id="sem-sub">Dentro del presupuesto</div>
+      </div>
+      <div style="flex:1; min-width:200px">
+        <div id="sem-alerts"></div>
+        <div style="margin-top:10px; font-size:12px; color:var(--muted)">
+          Día <strong id="dia-actual">1</strong> de mayo — Ritmo de gasto diario: <strong id="ritmo-diario">—</strong>
+        </div>
+        <div style="margin-top:6px; font-size:12px; color:var(--muted)">
+          Proyección fin de mes: <strong id="proyeccion" style="color:var(--accent)">—</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Gastos por Categoría</div>
+    <div id="dashboard-cats"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">📅 Últimos gastos</div>
+      <div id="ultimos-gastos"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">💡 Consejos del día</div>
+      <div id="consejos"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== GASTOS ===================== -->
+
+<div id="panel-gastos" class="panel content">
+  <div class="section-title">💸 Registro de Gastos — Mayo</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">➕ Registrar Gasto</div>
+      <label>Descripción</label>
+      <input type="text" id="g-desc" placeholder="Ej: Supermercado Jumbo">
+      <label>Monto (CLP)</label>
+      <input type="number" id="g-monto" placeholder="0">
+      <label>Categoría</label>
+      <select id="g-cat">
+        <option value="Dividendo">Dividendo / Crédito hipotecario</option>
+        <option value="Crédito">Crédito / Deuda</option>
+        <option value="Supermercado">Supermercado</option>
+        <option value="Comida mascotas">Comida mascotas</option>
+        <option value="Delivery / Restorán">Delivery / Restorán</option>
+        <option value="Bencina">Bencina</option>
+        <option value="TAG">TAG</option>
+        <option value="Mantención autos">Mantención autos</option>
+        <option value="Seguros autos">Seguros autos</option>
+        <option value="Agua">Agua</option>
+        <option value="Gas">Gas</option>
+        <option value="Electricidad">Electricidad</option>
+        <option value="Internet / TV">Internet / TV</option>
+        <option value="Gastos comunes">Gastos comunes</option>
+        <option value="Universidad">Universidad</option>
+        <option value="Farmacia">Farmacia</option>
+        <option value="Aseo / Limpieza">Aseo / Limpieza (personal)</option>
+        <option value="Ropa / Calzado">Ropa / Calzado</option>
+        <option value="Salidas / Entretención">Salidas / Entretención</option>
+        <option value="Misceláneos">Misceláneos</option>
+        <option value="Otro">Otro</option>
+      </select>
+      <label>Fecha</label>
+      <input type="date" id="g-fecha">
+      <label>Notas (opcional)</label>
+      <input type="text" id="g-notas" placeholder="Quién lo hizo, dónde, etc.">
+      <button class="btn" onclick="agregarGasto()">+ Registrar Gasto</button>
+    </div>
+
+```
+<div class="card">
+  <div class="card-title">📋 Gastos del Mes</div>
+  <div style="max-height:400px; overflow-y:auto;" id="lista-gastos">
+    <div class="empty-state">
+      <div class="empty-icon">📝</div>
+      <div>Aún no hay gastos registrados.<br>¡Empieza a registrar!</div>
+    </div>
+  </div>
+  <div style="margin-top:10px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between;">
+    <span>Total registrado:</span>
+    <strong id="total-gastos-label" style="color:var(--accent3)">$0</strong>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Resumen por Categoría</div>
+    <div id="resumen-cats"></div>
+  </div>
+</div>
+
+<!-- ===================== MENÚ ===================== -->
+
+<div id="panel-menu" class="panel content">
+  <div class="section-title">🍽️ Menú Quincenal — Semana 1</div>
+
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="showMenuSemana(1, this)">Semana 1 (1–7 mayo)</div>
+    <div class="inner-tab" onclick="showMenuSemana(2, this)">Semana 2 (8–14 mayo)</div>
+    <div class="inner-tab" onclick="showMenuSemana(3, this)">Semana 3 (15–21 mayo)</div>
+    <div class="inner-tab" onclick="showMenuSemana(4, this)">Semana 4 (22–31 mayo)</div>
+  </div>
+
+  <div id="menu-dias"></div>
+
+  <div class="card" style="background: #1a2a1a; border-color: #2a4a2a;">
+    <div class="card-title" style="color:var(--accent2)">💰 Estimado de costo — Semana</div>
+    <div style="font-size:13px; line-height:1.8">
+      Supermercado quincenal: <strong>~$285.000</strong> (7–8 personas)<br>
+      Frutas y verduras semanal: <strong>~$35.000</strong><br>
+      Total mes: <strong style="color:var(--accent2)">~$640.000</strong><br>
+      <span style="color:var(--muted); font-size:12px">Sin delivery. Con delivery habitual: +$80.000–100.000/mes</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SUPERMERCADO ===================== -->
+
+<div id="panel-supermercado" class="panel content">
+  <div class="section-title">🛒 Listas de Compras</div>
+
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="showSuperLista('quincenal', this)">Quincenal (base)</div>
+    <div class="inner-tab" onclick="showSuperLista('frutver', this)">Frutas y Verduras (semanal)</div>
+    <div class="inner-tab" onclick="showSuperLista('mascotas', this)">Mascotas</div>
+    <div class="inner-tab" onclick="showSuperLista('extra', this)">+ Agregar ítem</div>
+  </div>
+
+  <div id="super-lista-content"></div>
+</div>
+
+<!-- ===================== LIMPIEZA ===================== -->
+
+<div id="panel-limpieza" class="panel content">
+  <div class="section-title">🧹 Plan de Limpieza</div>
+
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="showLimpieza('semanal', this)">Semanal (personal aseo)</div>
+    <div class="inner-tab" onclick="showLimpieza('mensual', this)">Mensual (profunda)</div>
+    <div class="inner-tab" onclick="showLimpieza('reciclaje', this)">♻️ Reciclaje y Basura</div>
+  </div>
+
+  <div id="limpieza-content"></div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-title">📋 Instrucciones para Personal de Aseo</div>
+    <div style="font-size:13px; color:var(--muted); line-height:1.8">
+      <strong style="color:var(--text)">Orden recomendado:</strong> 1) Baños → 2) Cocina → 3) Dormitorios → 4) Living/comedor → 5) Pasillos → 6) Terraza/jardín<br>
+      <strong style="color:var(--text)">Productos recomendados:</strong> Registrar lo que se acaba en lista de compras<br>
+      <strong style="color:var(--text)">Zonas profundas esta semana:</strong> <span id="zona-profunda">Ver pestaña Mensual</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== AUTOS ===================== -->
+
+<div id="panel-autos" class="panel content">
+  <div class="section-title">🚗 Control de Vehículos</div>
+
+  <div class="grid2" id="autos-grid"></div>
+
+  <div class="card">
+    <div class="card-title">⛽ Registro de Bencina del Mes</div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px">
+      <div style="flex:1; min-width:120px">
+        <label>Auto</label>
+        <select id="b-auto">
+          <option>Auto 1 (Papá)</option>
+          <option>Auto 2 (Mamá)</option>
+          <option>Auto 3</option>
+          <option>Auto 4</option>
+        </select>
+      </div>
+      <div style="flex:1; min-width:100px">
+        <label>Monto ($)</label>
+        <input type="number" id="b-monto" placeholder="0">
+      </div>
+      <div style="flex:1; min-width:100px">
+        <label>Litros</label>
+        <input type="number" id="b-litros" placeholder="0">
+      </div>
+      <div style="flex:1; min-width:100px">
+        <label>Fecha</label>
+        <input type="date" id="b-fecha">
+      </div>
+    </div>
+    <button class="btn" onclick="agregarBencina()" style="width:auto; padding:9px 20px; margin-top:0">+ Registrar</button>
+    <div style="max-height:200px; overflow-y:auto; margin-top:12px" id="lista-bencina">
+      <div class="empty-state" style="padding:20px">Sin registros aún</div>
+    </div>
+    <div style="margin-top:8px; font-size:13px; display:flex; justify-content:space-between;">
+      <span style="color:var(--muted)">Total bencina mayo:</span>
+      <strong id="total-bencina" style="color:var(--accent3)">$0</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== FARMACIA ===================== -->
+
+<div id="panel-farmacia" class="panel content">
+  <div class="section-title">💊 Control de Farmacia</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">📦 Inventario en Casa</div>
+      <div id="farmacia-inventario"></div>
+      <div style="display:flex; gap:8px; margin-top:12px">
+        <input type="text" id="med-nombre" placeholder="Medicamento / vitamina">
+        <button class="btn sm secondary" onclick="agregarMed()">+ Agregar</button>
+      </div>
+    </div>
+
+```
+<div class="card">
+  <div class="card-title">💸 Gastos de Farmacia — Mayo</div>
+  <div style="font-size:13px; color:var(--muted); margin-bottom:12px">
+    Registra cada compra de farmacia para ver el total real del mes.
+  </div>
+  <label>Descripción</label>
+  <input type="text" id="f-desc" placeholder="Ej: Paracetamol, vitaminas...">
+  <label>Monto</label>
+  <input type="number" id="f-monto" placeholder="0">
+  <button class="btn" onclick="agregarFarmacia()">+ Registrar compra</button>
+  <div style="max-height:200px; overflow-y:auto; margin-top:12px" id="lista-farmacia">
+    <div class="empty-state" style="padding:20px">Sin registros</div>
+  </div>
+  <div style="margin-top:8px; font-size:13px; display:flex; justify-content:space-between;">
+    <span style="color:var(--muted)">Total farmacia mayo:</span>
+    <strong id="total-farmacia" style="color:var(--accent3)">$0</strong>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="alert alert-warn">
+    <div class="alert-icon">⚠️</div>
+    <div><strong>Tip de ahorro farmacia:</strong> Pedir receta médica y comprar genérico en vez de marca puede reducir el gasto en farmacia hasta un 60%. Bioequivalente = mismo principio activo.</div>
+  </div>
+</div>
+
+<script>
+// =================== STATE ===================
+const INGRESO = 6000000;
+const PRESUPUESTO = {
+  'Dividendo': 2000000,
+  'Crédito': 750000,
+  'Supermercado': 400000,
+  'Comida mascotas': 80000,
+  'Delivery / Restorán': 100000,
+  'Bencina': 300000,
+  'TAG': 60000,
+  'Mantención autos': 80000,
+  'Seguros autos': 120000,
+  'Agua': 40000,
+  'Gas': 35000,
+  'Electricidad': 80000,
+  'Internet / TV': 50000,
+  'Gastos comunes': 150000,
+  'Universidad': 400000,
+  'Farmacia': 120000,
+  'Aseo / Limpieza': 100000,
+  'Ropa / Calzado': 80000,
+  'Salidas / Entretención': 100000,
+  'Misceláneos': 80000,
+};
+
+let gastos = JSON.parse(localStorage.getItem('casaos_gastos') || '[]');
+let bencinas = JSON.parse(localStorage.getItem('casaos_bencinas') || '[]');
+let farmaciaGastos = JSON.parse(localStorage.getItem('casaos_farmacia') || '[]');
+let superChecks = JSON.parse(localStorage.getItem('casaos_super') || '{}');
+let limpiezaChecks = JSON.parse(localStorage.getItem('casaos_limpieza') || '{}');
+let meds = JSON.parse(localStorage.getItem('casaos_meds') || JSON.stringify([
+  {nombre:'Paracetamol', stock:'ok'},
+  {nombre:'Ibuprofeno', stock:'ok'},
+  {nombre:'Anticonceptivos', stock:'low'},
+  {nombre:'Vitamina D', stock:'out'},
+]));
+
+// =================== PANELS ===================
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  document.querySelector('[data-tab="' + id + '"]').classList.add('active');
+  // refresh on show
+  if(id === 'dashboard') renderDashboard();
+  if(id === 'gastos') renderGastos();
+  if(id === 'supermercado') showSuperLista('quincenal', document.querySelector('.inner-tab.active'));
+  if(id === 'limpieza') showLimpieza('semanal', null);
+  if(id === 'autos') renderAutos();
+  if(id === 'farmacia') renderFarmacia();
+  if(id === 'menu') showMenuSemana(1, null);
+}
+
+// =================== UTILS ===================
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString('es-CL');
+}
+function totalGastos() {
+  return gastos.reduce((s,g) => s + g.monto, 0);
+}
+function totalPorCat() {
+  const t = {};
+  gastos.forEach(g => { t[g.cat] = (t[g.cat]||0) + g.monto; });
+  return t;
+}
+function save() {
+  localStorage.setItem('casaos_gastos', JSON.stringify(gastos));
+  localStorage.setItem('casaos_bencinas', JSON.stringify(bencinas));
+  localStorage.setItem('casaos_farmacia', JSON.stringify(farmaciaGastos));
+  localStorage.setItem('casaos_super', JSON.stringify(superChecks));
+  localStorage.setItem('casaos_limpieza', JSON.stringify(limpiezaChecks));
+  localStorage.setItem('casaos_meds', JSON.stringify(meds));
+}
+function today() {
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+// =================== GASTOS ===================
+function agregarGasto() {
+  const desc = document.getElementById('g-desc').value.trim();
+  const monto = parseInt(document.getElementById('g-monto').value);
+  const cat = document.getElementById('g-cat').value;
+  const fecha = document.getElementById('g-fecha').value || today();
+  const notas = document.getElementById('g-notas').value.trim();
+  if(!desc || !monto) { alert('Ingresa descripción y monto'); return; }
+  gastos.push({ id: Date.now(), desc, monto, cat, fecha, notas });
+  save();
+  document.getElementById('g-desc').value = '';
+  document.getElementById('g-monto').value = '';
+  document.getElementById('g-notas').value = '';
+  renderGastos();
+  updateHeader();
+}
+function eliminarGasto(id) {
+  gastos = gastos.filter(g => g.id !== id);
+  save();
+  renderGastos();
+  updateHeader();
+}
+function renderGastos() {
+  const lista = document.getElementById('lista-gastos');
+  const sorted = [...gastos].sort((a,b) => b.fecha.localeCompare(a.fecha));
+  if(!gastos.length) {
+    lista.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><div>Aún no hay gastos registrados.</div></div>';
+  } else {
+    lista.innerHTML = sorted.map(g => `
+      <div class="gasto-item">
+        <div>
+          <div>${g.desc}</div>
+          <div class="gasto-cat">${g.cat} · ${g.fecha}${g.notas ? ' · ' + g.notas : ''}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px">
+          <div class="gasto-monto">${fmt(g.monto)}</div>
+          <button class="gasto-del" onclick="eliminarGasto(${g.id})">×</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  const total = totalGastos();
+  document.getElementById('total-gastos-label').textContent = fmt(total);
+  renderResumenCats();
+  updateHeader();
+}
+function renderResumenCats() {
+  const el = document.getElementById('resumen-cats');
+  const cats = totalPorCat();
+  const allCats = [...new Set([...Object.keys(PRESUPUESTO), ...Object.keys(cats)])];
+  el.innerHTML = allCats.map(cat => {
+    const gastado = cats[cat]||0;
+    const presup = PRESUPUESTO[cat]||0;
+    if(!gastado && !presup) return '';
+    const pct = presup ? Math.min(100, (gastado/presup)*100) : 100;
+    const cls = pct > 100 ? 'fill-over' : pct > 75 ? 'fill-warn' : 'fill-ok';
+    return `
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span>${cat}</span>
+          <span>${fmt(gastado)} ${presup ? '/ ' + fmt(presup) : ''}</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+      </div>`;
+  }).join('');
+}
+
+// =================== DASHBOARD ===================
+function updateHeader() {
+  const total = totalGastos();
+  const diff = INGRESO - total;
+  document.getElementById('hdr-gasto').textContent = fmt(total);
+  document.getElementById('stat-total').textContent = fmt(total);
+  document.getElementById('stat-disponible').textContent = fmt(diff);
+  const pill = document.getElementById('pill-diff');
+  if(diff < 0) {
+    pill.className = 'budget-pill danger';
+    pill.textContent = 'Déficit: ' + fmt(Math.abs(diff));
+  } else {
+    pill.className = 'budget-pill ok';
+    pill.textContent = 'Disponible: ' + fmt(diff);
+  }
+}
+function renderDashboard() {
+  updateHeader();
+  renderDashCats();
+  renderUltimosGastos();
+  renderSemaforo();
+  renderConsejos();
+}
+function renderDashCats() {
+  const el = document.getElementById('dashboard-cats');
+  const cats = totalPorCat();
+  const allCats = Object.keys(PRESUPUESTO).filter(c => cats[c]||PRESUPUESTO[c]);
+  el.innerHTML = allCats.map(cat => {
+    const g = cats[cat]||0;
+    const p = PRESUPUESTO[cat]||0;
+    const pct = p ? Math.min(100,(g/p)*100) : (g?100:0);
+    const cls = pct>100?'fill-over':pct>75?'fill-warn':'fill-ok';
+    return `
+      <div class="chart-bar-wrap">
+        <div class="chart-bar-label"><span>${cat}</span><span style="color:var(--muted)">${fmt(g)}${p?' / '+fmt(p):''}</span></div>
+        <div class="chart-bar-bg"><div class="chart-bar-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+      </div>`;
+  }).join('');
+}
+function renderUltimosGastos() {
+  const el = document.getElementById('ultimos-gastos');
+  const last = [...gastos].sort((a,b) => b.fecha.localeCompare(a.fecha)).slice(0,6);
+  if(!last.length) {
+    el.innerHTML = '<div style="color:var(--muted); font-size:13px; text-align:center; padding:20px;">Sin gastos aún</div>';
+    return;
+  }
+  el.innerHTML = last.map(g => `
+    <div class="gasto-item">
+      <div><div>${g.desc}</div><div class="gasto-cat">${g.cat} · ${g.fecha}</div></div>
+      <div class="gasto-monto">${fmt(g.monto)}</div>
+    </div>`).join('');
+}
+function renderSemaforo() {
+  const total = totalGastos();
+  const dia = new Date().getDate();
+  const diasMes = 31;
+  const ritmo = dia > 0 ? total / dia : 0;
+  const proyeccion = ritmo * diasMes;
+  document.getElementById('dia-actual').textContent = dia;
+  document.getElementById('ritmo-diario').textContent = fmt(ritmo);
+  document.getElementById('proyeccion').textContent = fmt(proyeccion);
+
+  const pct = total / INGRESO;
+  const circle = document.getElementById('sem-circle');
+  const label = document.getElementById('sem-label');
+  const sub = document.getElementById('sem-sub');
+  if(pct < 0.6) {
+    circle.className = 'semaforo-circle sem-verde';
+    circle.textContent = '✓';
+    label.textContent = 'Bien';
+    sub.textContent = 'Gasto controlado';
+  } else if(pct < 0.9) {
+    circle.className = 'semaforo-circle sem-amarillo';
+    circle.textContent = '!';
+    label.textContent = 'Atención';
+    sub.textContent = 'Más de 60% del ingreso usado';
+  } else {
+    circle.className = 'semaforo-circle sem-rojo';
+    circle.textContent = '✗';
+    label.textContent = 'Alerta';
+    sub.textContent = 'Cerca del límite';
+  }
+
+  const alerts = document.getElementById('sem-alerts');
+  const cats = totalPorCat();
+  const alertas = Object.keys(PRESUPUESTO).filter(c => cats[c] && cats[c] > PRESUPUESTO[c] * 0.75);
+  if(!alertas.length) {
+    alerts.innerHTML = '<div class="alert alert-ok"><div class="alert-icon">✅</div><div>Todo dentro del presupuesto</div></div>';
+  } else {
+    alerts.innerHTML = alertas.slice(0,3).map(c => {
+      const pct2 = Math.round((cats[c]/PRESUPUESTO[c])*100);
+      const tipo = pct2 > 100 ? 'alert-danger' : 'alert-warn';
+      const icon = pct2 > 100 ? '🚨' : '⚠️';
+      return `<div class="alert ${tipo}"><div class="alert-icon">${icon}</div><div><strong>${c}</strong>: ${pct2}% del presupuesto usado (${fmt(cats[c])} / ${fmt(PRESUPUESTO[c])})</div></div>`;
+    }).join('');
+  }
+}
+function renderConsejos() {
+  const consejos = [
+    '🥩 Planifica el menú antes de ir al super, no al revés.',
+    '⛽ 4 autos = mayor gasto invisible. Registra cada carga.',
+    '💊 Pide bioequivalentes en la farmacia. Hasta 60% más barato.',
+    '🐕 Compra comida de mascotas en sacos grandes = menor precio por kilo.',
+    '🌿 Frutas y verduras: compra directamente en feria para ahorrar 30–40%.',
+    '💡 Revisa el plan de tu internet/TV. Puede haber uno más barato.',
+    '🏦 Un crédito renegociado puede bajar $50.000–120.000/mes.',
+    '🛒 Haz una sola compra grande quincenal. Evita el "sólo voy por una cosa".',
+    '🔁 Los gastos comunes tienen palanca: apaga lo que no se usa.',
+    '🍕 Un delivery para 8 personas = $35.000–60.000. Eso es 3 días de comida casera.',
+  ];
+  const hoy = new Date().getDate() % consejos.length;
+  const el = document.getElementById('consejos');
+  const sel = [consejos[hoy], consejos[(hoy+1)%consejos.length], consejos[(hoy+2)%consejos.length]];
+  el.innerHTML = sel.map(c => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:13px; line-height:1.5">${c}</div>`).join('');
+}
+
+// =================== MENU ===================
+const MENU = {
+  1: [
+    {dia:'Lunes', almuerzo:'Cazuela de vacuno con papas y arroz', cena:'Sobras de cazuela / sopa', alt:'Estofado de pollo'},
+    {dia:'Martes', almuerzo:'Lentejas guisadas con chorizo', cena:'Pan con sobras + ensalada', alt:'Porotos con riendas'},
+    {dia:'Miércoles', almuerzo:'Pollo al horno con puré de papas', cena:'Sándwich de pollo desmenuzado', alt:'Pollo a la cacerola'},
+    {dia:'Jueves', almuerzo:'Pastel de carne con arroz', cena:'Huevos revueltos + tostadas', alt:'Albóndigas al jugo'},
+    {dia:'Viernes', almuerzo:'Pescado al horno con ensalada', cena:'Pizza casera (masa sencilla)', alt:'Caldo de pescado'},
+    {dia:'Sábado', almuerzo:'Asado a las brasas (completo)', cena:'Sobras de asado / empanadas', alt:'Costillas al horno'},
+    {dia:'Domingo', almuerzo:'Pastel de choclo familiar', cena:'Sopa de fideos / pan con palta', alt:'Charquicán'},
+  ],
+  2: [
+    {dia:'Lunes', almuerzo:'Arroz con leche de coco y pollo', cena:'Ensalada completa + sobras', alt:'Pollo al curry suave'},
+    {dia:'Martes', almuerzo:'Porotos granados con mazamorra', cena:'Quesillo con tomate', alt:'Sopa de porotos'},
+    {dia:'Miércoles', almuerzo:'Tallarines con salsa de carne', cena:'Sobras de tallarines salteados', alt:'Lasaña'},
+    {dia:'Jueves', almuerzo:'Charquicán con huevo frito', cena:'Pan con queso + sopa de sobre', alt:'Puré de porotos blancos'},
+    {dia:'Viernes', almuerzo:'Cazuela de vacuno', cena:'Tortilla de papas + ensalada', alt:'Sopa de verduras'},
+    {dia:'Sábado', almuerzo:'Empanadas de pino (horneadas)', cena:'Sopapillas con pebre', alt:'Sopaipillas con salsa'},
+    {dia:'Domingo', almuerzo:'Pernil al horno con papas doradas', cena:'Sándwich de pernil + ensalada', alt:'Pollo asado'},
+  ],
+  3: [
+    {dia:'Lunes', almuerzo:'Guiso de quinoa con verduras', cena:'Sobras + ensalada', alt:'Arroz con verduras salteadas'},
+    {dia:'Martes', almuerzo:'Sopa de ave con fideos', cena:'Tostadas con palta y huevo', alt:'Caldo de pollo espeso'},
+    {dia:'Miércoles', almuerzo:'Hígado encebollado con arroz', cena:'Revuelto gramajo', alt:'Pollo con champiñones'},
+    {dia:'Jueves', almuerzo:'Lentejas con tocino ahumado', cena:'Pan amasado con mantequilla', alt:'Arvejado con carne'},
+    {dia:'Viernes', almuerzo:'Cazuela de pollo', cena:'Sopaipillas + mate', alt:'Sopa crema de zapallo'},
+    {dia:'Sábado', almuerzo:'Costillar de cerdo BBQ con ensalada', cena:'Choripanes con pebre', alt:'Asado de cerdo al horno'},
+    {dia:'Domingo', almuerzo:'Puchero familiar', cena:'Sopa con sobras del puchero', alt:'Cocido de verduras'},
+  ],
+  4: [
+    {dia:'Lunes', almuerzo:'Pollo al ajillo con papas fritas', cena:'Sobras de pollo + ensalada', alt:'Pollo guisado'},
+    {dia:'Martes', almuerzo:'Arroz con leche + cazuela de vacuno', cena:'Pan con sobras', alt:'Tallarines blancos'},
+    {dia:'Miércoles', almuerzo:'Tarta de verduras al horno', cena:'Huevos pochés con tostadas', alt:'Quiche de verduras'},
+    {dia:'Jueves', almuerzo:'Carne molida con puré', cena:'Sopa de letras + pan', alt:'Albóndigas caseras'},
+    {dia:'Viernes', almuerzo:'Empanadas fritas de queso', cena:'Tallarines con mantequilla', alt:'Calzone casero'},
+    {dia:'Sábado', almuerzo:'Asado familiar + ensaladas varias', cena:'Completos italianos', alt:'Parrillada mixta'},
+    {dia:'Domingo', almuerzo:'Humitas o tamales', cena:'Quesillo con mermelada + mate', alt:'Pastel de papas'},
+  ]
+};
+
+function showMenuSemana(sem, el) {
+  if(el) {
+    document.querySelectorAll('#panel-menu .inner-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  const dias = MENU[sem];
+  const hoy = new Date().getDay(); // 0=dom, 1=lun...
+  const nombres = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const hoyNombre = nombres[hoy];
+  document.getElementById('menu-dias').innerHTML = dias.map(d => {
+    const esHoy = d.dia === hoyNombre && sem === 1;
+    return `<div class="dia-card ${esHoy ? 'dia-hoy' : ''}">
+      <div class="dia-nombre">${d.dia}${esHoy ? ' — HOY' : ''}</div>
+      <div class="dia-comida"><div class="dia-label">Almuerzo</div><div class="dia-plato">${d.almuerzo}</div></div>
+      <div class="dia-comida"><div class="dia-label">Cena</div><div class="dia-plato">${d.cena}</div></div>
+      <div class="dia-comida"><div class="dia-label">Alternativa</div><div class="dia-alt">${d.alt}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// =================== SUPERMERCADO ===================
+const SUPER_ITEMS = {
+  quincenal: [
+    {n:'Arroz (5 kg)',cat:'Abarrotes'},{n:'Fideos (3 kg)',cat:'Abarrotes'},{n:'Lentejas (2 kg)',cat:'Legumbres'},
+    {n:'Porotos (2 kg)',cat:'Legumbres'},{n:'Aceite (3 L)',cat:'Abarrotes'},{n:'Sal (2 kg)',cat:'Abarrotes'},
+    {n:'Azúcar (2 kg)',cat:'Abarrotes'},{n:'Harina (5 kg)',cat:'Abarrotes'},{n:'Sopa de sobre (12)',cat:'Abarrotes'},
+    {n:'Tomate en lata (6)',cat:'Abarrotes'},{n:'Pollo entero (3)',cat:'Carnes'},{n:'Carne molida (3 kg)',cat:'Carnes'},
+    {n:'Vacuno para cazuela (2 kg)',cat:'Carnes'},{n:'Chorizo/longaniza (1 kg)',cat:'Carnes'},
+    {n:'Leche (12 L)',cat:'Lácteos'},{n:'Queso (1 kg)',cat:'Lácteos'},{n:'Mantequilla (500g)',cat:'Lácteos'},
+    {n:'Huevos (30 u)',cat:'Lácteos'},{n:'Yogur (10 u)',cat:'Lácteos'},
+    {n:'Pan de molde (3)',cat:'Panadería'},{n:'Pan marraqueta (diario)',cat:'Panadería'},
+    {n:'Café (200g)',cat:'Infusiones'},{n:'Té (50 u)',cat:'Infusiones'},
+    {n:'Shampoo familiar',cat:'Aseo personal'},{n:'Papel higiénico (24)',cat:'Aseo personal'},
+    {n:'Jabón de manos (3)',cat:'Aseo personal'},{n:'Desodorante (2)',cat:'Aseo personal'},
+    {n:'Detergente ropa',cat:'Aseo hogar'},{n:'Lavaplatos',cat:'Aseo hogar'},
+    {n:'Multiusos limpieza',cat:'Aseo hogar'},{n:'Escoba/mopa repuesto',cat:'Aseo hogar'},
+  ],
+  frutver: [
+    {n:'Tomates (3 kg)',cat:'Verduras'},{n:'Lechuga (3)',cat:'Verduras'},{n:'Cebollas (3 kg)',cat:'Verduras'},
+    {n:'Zanahorias (2 kg)',cat:'Verduras'},{n:'Papas (5 kg)',cat:'Verduras'},{n:'Ajo (1 cabeza)',cat:'Verduras'},
+    {n:'Pimentón (4)',cat:'Verduras'},{n:'Choclo (4)',cat:'Verduras'},{n:'Zapallo (1)',cat:'Verduras'},
+    {n:'Repollo (1)',cat:'Verduras'},{n:'Manzanas (2 kg)',cat:'Frutas'},{n:'Plátanos (2 kg)',cat:'Frutas'},
+    {n:'Naranjas (2 kg)',cat:'Frutas'},{n:'Limones (1 kg)',cat:'Frutas'},{n:'Uvas o frutilla (1 kg)',cat:'Frutas'},
+    {n:'Palta (6)',cat:'Frutas'},{n:'Perejil / cilantro',cat:'Hierbas'},{n:'Albahaca',cat:'Hierbas'},
+  ],
+  mascotas: [
+    {n:'Croquetas perro (saco 15kg)',cat:'Perros'},{n:'Latas/sobres perro (12)',cat:'Perros'},
+    {n:'Snacks perros (1)',cat:'Perros'},{n:'Champú perro',cat:'Higiene'},
+    {n:'Arena para gato (si aplica)',cat:'Gatos'},{n:'Croquetas gato (si aplica)',cat:'Gatos'},
+  ]
+};
+function showSuperLista(tipo, el) {
+  if(el) {
+    document.querySelectorAll('#panel-supermercado .inner-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  const cont = document.getElementById('super-lista-content');
+  if(tipo === 'extra') {
+    cont.innerHTML = `
+      <div class="card">
+        <div class="card-title">➕ Agregar ítem extra</div>
+        <label>Nombre</label><input type="text" id="extra-nombre" placeholder="Ej: Detergente especial">
+        <label>Lista</label>
+        <select id="extra-lista"><option value="quincenal">Quincenal</option><option value="frutver">Frutas y Verduras</option><option value="mascotas">Mascotas</option></select>
+        <button class="btn" onclick="agregarItemSuper()">+ Agregar</button>
+      </div>`;
+    return;
+  }
+  const items = SUPER_ITEMS[tipo];
+  const cats = [...new Set(items.map(i => i.cat))];
+  let html = '<div class="card">';
+  html += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+    <div class="card-title" style="margin:0">Lista de compras</div>
+    <button class="btn sm secondary" onclick="limpiarSuper('${tipo}')">Limpiar checks</button>
+  </div>`;
+  cats.forEach(cat => {
+    html += `<div style="font-size:11px; color:var(--accent); text-transform:uppercase; letter-spacing:0.8px; margin: 12px 0 6px;">${cat}</div>`;
+    items.filter(i => i.cat === cat).forEach((item, idx) => {
+      const key = tipo + '_' + item.n;
+      const checked = superChecks[key];
+      html += `<div class="super-item">
+        <div class="super-check ${checked ? 'checked' : ''}" onclick="toggleSuper('${key}', this)">
+          ${checked ? '<span style="font-size:11px;color:#0f0f0f;font-weight:700">✓</span>' : ''}
+        </div>
+        <div class="super-nombre ${checked ? 'done' : ''}">${item.n}</div>
+      </div>`;
+    });
+  });
+  html += `<div style="margin-top:12px; font-size:12px; color:var(--muted)">
+    Marca cada ítem a medida que lo pones en el carrito. Los checks se guardan automáticamente.
+  </div></div>`;
+  cont.innerHTML = html;
+}
+function toggleSuper(key, el) {
+  superChecks[key] = !superChecks[key];
+  if(superChecks[key]) {
+    el.classList.add('checked');
+    el.innerHTML = '<span style="font-size:11px;color:#0f0f0f;font-weight:700">✓</span>';
+    el.nextElementSibling.classList.add('done');
+  } else {
+    el.classList.remove('checked');
+    el.innerHTML = '';
+    el.nextElementSibling.classList.remove('done');
+  }
+  save();
+}
+function limpiarSuper(tipo) {
+  Object.keys(superChecks).forEach(k => { if(k.startsWith(tipo + '_')) delete superChecks[k]; });
+  save();
+  const activeTab = document.querySelector('#panel-supermercado .inner-tab.active');
+  showSuperLista(tipo, activeTab);
+}
+function agregarItemSuper() {
+  const n = document.getElementById('extra-nombre').value.trim();
+  const lista = document.getElementById('extra-lista').value;
+  if(!n) return;
+  SUPER_ITEMS[lista].push({n, cat:'Extras'});
+  document.getElementById('extra-nombre').value = '';
+  showSuperLista(lista, null);
+}
+
+// =================== LIMPIEZA ===================
+const LIMPIEZA_SEMANAL = [
+  {z:'Baños (todos)', d:'Limpiar inodoros, lavamanos, duchas y espejos', f:'Semanal'},
+  {z:'Cocina completa', d:'Mesones, estufa, horno, refrigerador exterior, pisos', f:'Semanal'},
+  {z:'Living y comedor', d:'Aspirar, limpiar muebles, limpiar vidrios', f:'Semanal'},
+  {z:'Dormitorio principal', d:'Cambiar sábanas, aspirar, ordenar', f:'Semanal'},
+  {z:'Dormitorios hijos', d:'Ordenar, aspirar, limpiar superficies', f:'Semanal'},
+  {z:'Pasillos y escaleras', d:'Barrer y fregar pisos', f:'Semanal'},
+  {z:'Terrazas / patio', d:'Barrer, ordenar muebles de jardín', f:'Semanal'},
+  {z:'Basura general', d:'Vaciar papeleros de cada habitación', f:'Semanal'},
+];
+const LIMPIEZA_MENSUAL = [
+  {z:'Refrigerador interior', d:'Sacar todo, limpiar repisas y cajones', f:'1 vez/mes'},
+  {z:'Horno interior', d:'Desengrasado profundo', f:'1 vez/mes'},
+  {z:'Armarios cocina', d:'Ordenar y limpiar interior de alacenas', f:'1 vez/mes'},
+  {z:'Ventanas (todas)', d:'Limpieza con limpia vidrios interior/exterior', f:'1 vez/mes'},
+  {z:'Cortinas y visillos', d:'Sacudir o lavar según material', f:'1 vez/mes'},
+  {z:'Colchones', d:'Girar, aspirar y airear', f:'1 vez/mes'},
+  {z:'Sofás y sillones', d:'Aspirar profundo, limpiar manchas', f:'1 vez/mes'},
+  {z:'Bodega / clósets', d:'Organizar y revisar caducidades de ropa', f:'1 vez/mes'},
+  {z:'Calefont / caldera', d:'Revisar funcionamiento (llamar técnico si es necesario)', f:'Trimestral'},
+  {z:'Canaletas / desagües', d:'Despejar si están tapados', f:'Trimestral'},
+];
+const RECICLAJE = [
+  {z:'Cartón y papel', d:'Aplastar cajas, atar con cordel', f:'Lunes y jueves'},
+  {z:'Plástico', d:'Enjuagar botellas, no mezclar con orgánico', f:'Martes y viernes'},
+  {z:'Vidrio', d:'Depositar en contenedor verde', f:'Miércoles'},
+  {z:'Orgánico / restos de comida', d:'Bolsa separada, idealmente compostaje', f:'Diario'},
+  {z:'Basura general', d:'Bolsa negra, sacar en días de recolección', f:'Según comuna'},
+  {z:'Residuos peligrosos', d:'Baterías, ampolletas: llevar a puntos limpios', f:'Cuando se acumule'},
+];
+function showLimpieza(tipo, el) {
+  if(el) {
+    document.querySelectorAll('#panel-limpieza .inner-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  } else {
+    const first = document.querySelector('#panel-limpieza .inner-tab');
+    if(first) first.classList.add('active');
+  }
+  const data = tipo === 'semanal' ? LIMPIEZA_SEMANAL : tipo === 'mensual' ? LIMPIEZA_MENSUAL : RECICLAJE;
+  const cont = document.getElementById('limpieza-content');
+  cont.innerHTML = `<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px">
+      <div class="card-title" style="margin:0">Lista de tareas</div>
+      <button class="btn sm secondary" onclick="limpiarLimpieza('${tipo}')">Nuevo ciclo</button>
+    </div>
+    ${data.map((z,i) => {
+      const key = tipo + '_' + i;
+      const checked = limpiezaChecks[key];
+      return `<div class="limpieza-zona">
+        <div class="zona-check ${checked ? 'checked' : ''}" onclick="toggleLimpieza('${key}', this)">
+          ${checked ? '<span style="font-size:11px;color:#0f0f0f;font-weight:700">✓</span>' : ''}
+        </div>
+        <div class="zona-info">
+          <div class="zona-nombre" style="${checked ? 'text-decoration:line-through;color:var(--muted)' : ''}">${z.z}</div>
+          <div class="zona-detalle">${z.d}</div>
+        </div>
+        <div class="zona-freq">${z.f}</div>
+      </div>`;
+    }).join('')}
+    <div style="margin-top:12px; font-size:12px; color:var(--muted)">
+      Completadas: <strong>${data.filter((_,i) => limpiezaChecks[tipo+'_'+i]).length}</strong> / ${data.length}
+    </div>
+  </div>`;
+}
+function toggleLimpieza(key, el) {
+  limpiezaChecks[key] = !limpiezaChecks[key];
+  const checked = limpiezaChecks[key];
+  if(checked) {
+    el.classList.add('checked');
+    el.innerHTML = '<span style="font-size:11px;color:#0f0f0f;font-weight:700">✓</span>';
+    el.nextElementSibling.querySelector('.zona-nombre').style.cssText = 'text-decoration:line-through;color:var(--muted)';
+  } else {
+    el.classList.remove('checked');
+    el.innerHTML = '';
+    el.nextElementSibling.querySelector('.zona-nombre').style.cssText = '';
+  }
+  save();
+  // update counter
+  const tipo = key.split('_')[0];
+  const data = tipo === 'semanal' ? LIMPIEZA_SEMANAL : tipo === 'mensual' ? LIMPIEZA_MENSUAL : RECICLAJE;
+  const count = data.filter((_,i) => limpiezaChecks[tipo+'_'+i]).length;
+  const countEl = document.querySelector('#limpieza-content strong');
+  if(countEl) countEl.textContent = count;
+}
+function limpiarLimpieza(tipo) {
+  const data = tipo === 'semanal' ? LIMPIEZA_SEMANAL : tipo === 'mensual' ? LIMPIEZA_MENSUAL : RECICLAJE;
+  data.forEach((_,i) => { delete limpiezaChecks[tipo+'_'+i]; });
+  save();
+  showLimpieza(tipo, null);
+}
+
+// =================== AUTOS ===================
+const AUTOS = [
+  {nombre:'Auto 1 — Papá', km:'—', vtec:'Ago 2025', seguro:'Dic 2025', revision:'Nov 2025'},
+  {nombre:'Auto 2 — Mamá', km:'—', vtec:'Sep 2025', seguro:'Ene 2026', revision:'Dic 2025'},
+  {nombre:'Auto 3', km:'—', vtec:'Oct 2025', seguro:'Feb 2026', revision:'Ene 2026'},
+  {nombre:'Auto 4', km:'—', vtec:'Jul 2025', seguro:'Nov 2025', revision:'Oct 2025'},
+];
+function renderAutos() {
+  const grid = document.getElementById('autos-grid');
+  grid.innerHTML = AUTOS.map((a,i) => `
+    <div class="auto-card">
+      <div class="auto-nombre">🚗 ${a.nombre}</div>
+      <div class="auto-meta">
+        <div class="auto-stat">VTEC: ${a.vtec}</div>
+        <div class="auto-stat">Seguro: ${a.seguro}</div>
+        <div class="auto-stat">Rev. técnica: ${a.revision}</div>
+      </div>
+      <input type="text" placeholder="Editar nombre/notas" style="margin-top:6px; font-size:12px" oninput="AUTOS[${i}].nombre = this.value">
+    </div>
+  `).join('');
+  renderBencinas();
+}
+function agregarBencina() {
+  const auto = document.getElementById('b-auto').value;
+  const monto = parseInt(document.getElementById('b-monto').value)||0;
+  const litros = parseFloat(document.getElementById('b-litros').value)||0;
+  const fecha = document.getElementById('b-fecha').value || today();
+  if(!monto) return;
+  bencinas.push({auto, monto, litros, fecha, id: Date.now()});
+  save();
+  document.getElementById('b-monto').value = '';
+  document.getElementById('b-litros').value = '';
+  renderBencinas();
+}
+function renderBencinas() {
+  const el = document.getElementById('lista-bencina');
+  const total = bencinas.reduce((s,b) => s+b.monto, 0);
+  document.getElementById('total-bencina').textContent = fmt(total);
+  if(!bencinas.length) { el.innerHTML = '<div class="empty-state" style="padding:20px">Sin registros aún</div>'; return; }
+  el.innerHTML = [...bencinas].sort((a,b) => b.fecha.localeCompare(a.fecha)).map(b => `
+    <div class="gasto-item">
+      <div><div>${b.auto}</div><div class="gasto-cat">${b.litros ? b.litros + 'L · ' : ''}${b.fecha}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="gasto-monto">${fmt(b.monto)}</div>
+        <button class="gasto-del" onclick="bencinas=bencinas.filter(x=>x.id!=${b.id});save();renderBencinas()">×</button>
+      </div>
+    </div>`).join('');
+}
+
+// =================== FARMACIA ===================
+function agregarFarmacia() {
+  const desc = document.getElementById('f-desc').value.trim();
+  const monto = parseInt(document.getElementById('f-monto').value)||0;
+  if(!desc||!monto) return;
+  farmaciaGastos.push({desc, monto, fecha: today(), id: Date.now()});
+  save();
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-monto').value = '';
+  renderFarmacia();
+  // also add to main gastos
+  gastos.push({id: Date.now()+1, desc, monto, cat: 'Farmacia', fecha: today(), notas:''});
+  save();
+}
+function agregarMed() {
+  const n = document.getElementById('med-nombre').value.trim();
+  if(!n) return;
+  meds.push({nombre:n, stock:'ok'});
+  save();
+  document.getElementById('med-nombre').value = '';
+  renderFarmacia();
+}
+function renderFarmacia() {
+  const inv = document.getElementById('farmacia-inventario');
+  inv.innerHTML = meds.map((m,i) => `
+    <div class="med-item">
+      <div class="med-nombre">${m.nombre}</div>
+      <div class="med-stock">
+        <div class="stock-dot ${m.stock==='ok'?'dot-ok':m.stock==='low'?'dot-low':'dot-out'}"></div>
+        <select style="padding:4px 8px; font-size:11px; width:auto" onchange="meds[${i}].stock=this.value;save()">
+          <option value="ok" ${m.stock==='ok'?'selected':''}>Hay stock</option>
+          <option value="low" ${m.stock==='low'?'selected':''}>Poco</option>
+          <option value="out" ${m.stock==='out'?'selected':''}>Sin stock</option>
+        </select>
+        <button class="gasto-del" onclick="meds.splice(${i},1);save();renderFarmacia()">×</button>
+      </div>
+    </div>`).join('');
+
+  const lista = document.getElementById('lista-farmacia');
+  const total = farmaciaGastos.reduce((s,f) => s+f.monto, 0);
+  document.getElementById('total-farmacia').textContent = fmt(total);
+  if(!farmaciaGastos.length) { lista.innerHTML = '<div class="empty-state" style="padding:20px">Sin registros</div>'; return; }
+  lista.innerHTML = [...farmaciaGastos].sort((a,b) => b.fecha.localeCompare(a.fecha)).map(f => `
+    <div class="gasto-item">
+      <div><div>${f.desc}</div><div class="gasto-cat">${f.fecha}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="gasto-monto">${fmt(f.monto)}</div>
+        <button class="gasto-del" onclick="farmaciaGastos=farmaciaGastos.filter(x=>x.id!=${f.id});save();renderFarmacia()">×</button>
+      </div>
+    </div>`).join('');
+}
+
+// =================== INIT ===================
+document.getElementById('g-fecha').value = today();
+document.getElementById('b-fecha').value = today();
+renderDashboard();
+renderGastos();
+renderFarmacia();
+renderAutos();
+showMenuSemana(1, null);
+showSuperLista('quincenal', null);
+showLimpieza('semanal', null);
+updateHeader();
+</script>
+
+</body>
+</html>

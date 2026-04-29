@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casa OS — Sistema del Hogar</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./index.css">
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">Casa<span>OS</span></div>
+    <div class="header-budget">
+      <div class="budget-pill" id="pill-ingreso">Ingreso: $6.000.000</div>
+      <div class="budget-pill danger" id="pill-gasto">Gasto: <span id="hdr-gasto">$0</span></div>
+      <div class="budget-pill" id="pill-diff"></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-tab active" onclick="showPanel('dashboard')" data-tab="dashboard"><span class="tab-icon">🏠</span> Dashboard</div>
+    <div class="nav-tab" onclick="showPanel('gastos')" data-tab="gastos"><span class="tab-icon">💸</span> Gastos</div>
+    <div class="nav-tab" onclick="showPanel('menu')" data-tab="menu"><span class="tab-icon">🍽️</span> Menú</div>
+    <div class="nav-tab" onclick="showPanel('supermercado')" data-tab="supermercado"><span class="tab-icon">🛒</span> Super</div>
+    <div class="nav-tab" onclick="showPanel('limpieza')" data-tab="limpieza"><span class="tab-icon">🧹</span> Limpieza</div>
+    <div class="nav-tab" onclick="showPanel('autos')" data-tab="autos"><span class="tab-icon">🚗</span> Autos</div>
+    <div class="nav-tab" onclick="showPanel('farmacia')" data-tab="farmacia"><span class="tab-icon">💊</span> Farmacia</div>
+  </div>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <div id="panel-dashboard" class="panel active content">
+    <div class="section-title">Mayo 2025 — Resumen General</div>
+    <div class="grid3">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total" style="color:var(--accent3)">$0</div>
+        <div class="stat-label">Gastado este mes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--accent2)">$6.000.000</div>
+        <div class="stat-label">Ingreso mensual</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-disponible" style="color:var(--accent)">$6.000.000</div>
+        <div class="stat-label">Disponible</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div class="card-title">⚡ Semáforo del Mes</div>
+      <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap">
+        <div class="semaforo" id="semaforo-main">
+          <div class="semaforo-circle sem-verde" id="sem-circle">✓</div>
+          <div class="semaforo-label" id="sem-label">Bien</div>
+          <div class="semaforo-sub" id="sem-sub">Dentro del presupuesto</div>
+        </div>
+        <div style="flex:1; min-width:200px">
+          <div id="sem-alerts"></div>
+          <div style="margin-top:10px; font-size:12px; color:var(--muted)">
+            Día <strong id="dia-actual">1</strong> de mayo — Ritmo de gasto diario: <strong id="ritmo-diario">—</strong>
+          </div>
+          <div style="margin-top:6px; font-size:12px; color:var(--muted)">
+            Proyección fin de mes: <strong id="proyeccion" style="color:var(--accent)">—</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Gastos por Categoría</div>
+      <div id="dashboard-cats"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">📅 Últimos gastos</div>
+        <div id="ultimos-gastos"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">💡 Consejos del día</div>
+        <div id="consejos"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== GASTOS ===================== -->
+  <div id="panel-gastos" class="panel content">
+    <div class="section-title">💸 Registro de Gastos — Mayo</div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">➕ Registrar Gasto</div>
+        <label>Descripción</label>
+        <input type="text" id="g-desc" placeholder="Ej: Supermercado Jumbo">
+        <label>Monto (CLP)</label>
+        <input type="number" id="g-monto" placeholder="0">
+        <label>Categoría</label>
+        <select id="g-cat">
+          <option value="Dividendo">Dividendo / Crédito hipotecario</option>
+          <option value="Crédito">Crédito / Deuda</option>
+          <option value="Supermercado">Supermercado</option>
+          <option value="Comida mascotas">Comida mascotas</option>
+          <option value="Delivery / Restorán">Delivery / Restorán</option>
+          <option value="Bencina">Bencina</option>
+          <option value="TAG">TAG</option>
+          <option value="Mantención autos">Mantención autos</option>
+          <option value="Seguros autos">Seguros autos</option>
+          <option value="Agua">Agua</option>
+          <option value="Gas">Gas</option>
+          <option value="Electricidad">Electricidad</option>
+          <option value="Internet / TV">Internet / TV</option>
+          <option value="Gastos comunes">Gastos comunes</option>
+          <option value="Universidad">Universidad</option>
+          <option value="Farmacia">Farmacia</option>
+          <option value="Aseo / Limpieza">Aseo / Limpieza (personal)</option>
+          <option value="Ropa / Calzado">Ropa / Calzado</option>
+          <option value="Salidas / Entretención">Salidas / Entretención</option>
+          <option value="Misceláneos">Misceláneos</option>
+          <option value="Otro">Otro</option>
+        </select>
+        <label>Fecha</label>
+        <input type="date" id="g-fecha">
+        <label>Notas (opcional)</label>
+        <input type="text" id="g-notas" placeholder="Quién lo hizo, dónde, etc.">
+        <button class="btn" onclick="agregarGasto()">+ Registrar Gasto</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Gastos del Mes</div>
+        <div style="max-height:400px; overflow-y:auto;" id="lista-gastos">
+          <div class="empty-state">
+            <div class="empty-icon">📝</div>
+            <div>Aún no hay gastos registrados.<br>¡Empieza a registrar!</div>
+          </div>
+        </div>
+        <div style="margin-top:10px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between;">
+          <span>Total registrado:</span>
+          <strong id="total-gastos-label" style="color:var(--accent3)">$0</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Resumen por Categoría</div>
+      <div id="resumen-cats"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MENÚ ===================== -->
+  <div id="panel-menu" class="panel content">
+    <div class="section-title">🍽️ Menú Quincenal — Semana 1</div>
+    <div class="inner-tabs">
+      <div class="inner-tab active" onclick="showMenuSemana(1, this)">Semana 1 (1–7 mayo)</div>
+      <div class="inner-tab" onclick="showMenuSemana(2, this)">Semana 2 (8–14 mayo)</div>
+      <div class="inner-tab" onclick="showMenuSemana(3, this)">Semana 3 (15–21 mayo)</div>
+      <div class="inner-tab" onclick="showMenuSemana(4, this)">Semana 4 (22–31 mayo)</div>
+    </div>
+    <div id="menu-dias"></div>
+    <div class="card" style="background: #1a2a1a; border-color: #2a4a2a;">
+      <div class="card-title" style="color:var(--accent2)">💰 Estimado de costo — Semana</div>
+      <div style="font-size:13px; line-height:1.8">
+        Supermercado quincenal: <strong>~$285.000</strong> (7–8 personas)<br>
+        Frutas y verduras semanal: <strong>~$35.000</strong><br>
+        Total mes: <strong style="color:var(--accent2)">~$640.000</strong><br>
+        <span style="color:var(--muted); font-size:12px">Sin delivery. Con delivery habitual: +$80.000–100.000/mes</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SUPERMERCADO ===================== -->
+  <div id="panel-supermercado" class="panel content">
+    <div class="section-title">🛒 Listas de Compras</div>
+    <div class="inner-tabs">
+      <div class="inner-tab active" onclick="showSuperLista('quincenal', this)">Quincenal (base)</div>
+      <div class="inner-tab" onclick="showSuperLista('frutver', this)">Frutas y Verduras (semanal)</div>
+      <div class="inner-tab" onclick="showSuperLista('mascotas', this)">Mascotas</div>
+      <div class="inner-tab" onclick="showSuperLista('extra', this)">+ Agregar ítem</div>
+    </div>
+    <div id="super-lista-content"></div>
+  </div>
+
+  <!-- ===================== LIMPIEZA ===================== -->
+  <div id="panel-limpieza" class="panel content">
+    <div class="section-title">🧹 Plan de Limpieza</div>
+    <div class="inner-tabs">
+      <div class="inner-tab active" onclick="showLimpieza('semanal', this)">Semanal (personal aseo)</div>
+      <div class="inner-tab" onclick="showLimpieza('mensual', this)">Mensual (profunda)</div>
+      <div class="inner-tab" onclick="showLimpieza('reciclaje', this)">♻️ Reciclaje y Basura</div>
+    </div>
+    <div id="limpieza-content"></div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-title">📋 Instrucciones para Personal de Aseo</div>
+      <div style="font-size:13px; color:var(--muted); line-height:1.8">
+        <strong style="color:var(--text)">Orden recomendado:</strong> 1) Baños → 2) Cocina → 3) Dormitorios → 4) Living/comedor → 5) Pasillos → 6) Terraza/jardín<br>
+        <strong style="color:var(--text)">Productos recomendados:</strong> Registrar lo que se acaba en lista de compras<br>
+        <strong style="color:var(--text)">Zonas profundas esta semana:</strong> <span id="zona-profunda">Ver pestaña Mensual</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== AUTOS ===================== -->
+  <div id="panel-autos" class="panel content">
+    <div class="section-title">🚗 Control de Vehículos</div>
+    <div class="grid2" id="autos-grid"></div>
+    <div class="card">
+      <div class="card-title">⛽ Registro de Bencina del Mes</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px">
+        <div style="flex:1; min-width:120px">
+          <label>Auto</label>
+          <select id="b-auto">
+            <option>Auto 1 (Papá)</option>
+            <option>Auto 2 (Mamá)</option>
+            <option>Auto 3</option>
+            <option>Auto 4</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:100px">
+          <label>Monto ($)</label>
+          <input type="number" id="b-monto" placeholder="0">
+        </div>
+        <div style="flex:1; min-width:100px">
+          <label>Litros</label>
+          <input type="number" id="b-litros" placeholder="0">
+        </div>
+        <div style="flex:1; min-width:100px">
+          <label>Fecha</label>
+          <input type="date" id="b-fecha">
+        </div>
+      </div>
+      <button class="btn" onclick="agregarBencina()" style="width:auto; padding:9px 20px; margin-top:0">+ Registrar</button>
+      <div style="max-height:200px; overflow-y:auto; margin-top:12px" id="lista-bencina">
+        <div class="empty-state" style="padding:20px">Sin registros aún</div>
+      </div>
+      <div style="margin-top:8px; font-size:13px; display:flex; justify-content:space-between;">
+        <span style="color:var(--muted)">Total bencina mayo:</span>
+        <strong id="total-bencina" style="color:var(--accent3)">$0</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== FARMACIA ===================== -->
+  <div id="panel-farmacia" class="panel content">
+    <div class="section-title">💊 Control de Farmacia</div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">📦 Inventario en Casa</div>
+        <div id="farmacia-inventario"></div>
+        <div style="display:flex; gap:8px; margin-top:12px">
+          <input type="text" id="med-nombre" placeholder="Medicamento / vitamina">
+          <button class="btn sm secondary" onclick="agregarMed()">+ Agregar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💸 Gastos de Farmacia — Mayo</div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:12px">
+          Registra cada compra de farmacia para ver el total real del mes.
+        </div>
+        <label>Descripción</label>
+        <input type="text" id="f-desc" placeholder="Ej: Paracetamol, vitaminas...">
+        <label>Monto</label>
+        <input type="number" id="f-monto" placeholder="0">
+        <button class="btn" onclick="agregarFarmacia()">+ Registrar compra</button>
+        <div style="max-height:200px; overflow-y:auto; margin-top:12px" id="lista-farmacia">
+          <div class="empty-state" style="padding:20px">Sin registros</div>
+        </div>
+        <div style="margin-top:8px; font-size:13px; display:flex; justify-content:space-between;">
+          <span style="color:var(--muted)">Total farmacia mayo:</span>
+          <strong id="total-farmacia" style="color:var(--accent3)">$0</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠️</div>
+      <div><strong>Tip de ahorro farmacia:</strong> Pedir receta médica y comprar genérico en vez de marca puede reducir el gasto en farmacia hasta un 60%. Bioequivalente = mismo principio activo.</div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
